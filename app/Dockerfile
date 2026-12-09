@@ -26,6 +26,12 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
+# The base image ships older pip/setuptools/urllib3/msgpack in
+# /usr/local/lib/python3.13/site-packages. Trivy scans those even though our
+# venv takes precedence on PATH, so patch them as well.
+RUN /usr/local/bin/python -m pip install --no-cache-dir --upgrade \
+    "setuptools==84.2.1" "urllib3==2.8.0" "msgpack==1.2.4"
+
 RUN groupadd --gid 10001 app \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app
 
