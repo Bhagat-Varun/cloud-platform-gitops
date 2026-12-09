@@ -121,7 +121,7 @@ jobs:
           path: /tmp
 
       - name: Trivy blocking scan
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: docker-archive:/tmp/cloud-app.tar
           format: table
@@ -131,7 +131,7 @@ jobs:
 
       - name: Trivy SARIF report
         if: always()
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: docker-archive:/tmp/cloud-app.tar
           format: sarif
