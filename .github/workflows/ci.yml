@@ -116,6 +116,10 @@ jobs:
           tags: ${{ env.IMAGE }}:ci-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # A cached SBOM attestation can be stale and Trivy trusts it over the
+          # actual filesystem, producing false positives. Scan the real layers.
+          provenance: false
+          sbom: false
 
       - name: Export image as tar for scanning
         run: docker save "${IMAGE}:ci-${GITHUB_SHA}" -o "${GITHUB_WORKSPACE}/cloud-app.tar"
