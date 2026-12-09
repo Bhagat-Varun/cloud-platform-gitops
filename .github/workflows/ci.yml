@@ -141,10 +141,13 @@ jobs:
           name: image-tar
           path: .
 
+      - name: Load image into the runner's Docker daemon
+        run: docker load --input cloud-app.tar
+
       - name: Trivy blocking scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: docker-archive:cloud-app.tar
+          image-ref: ${{ env.IMAGE }}:ci-${{ github.sha }}
           format: table
           severity: HIGH,CRITICAL
           ignore-unfixed: true
@@ -154,7 +157,7 @@ jobs:
         if: always()
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: docker-archive:cloud-app.tar
+          image-ref: ${{ env.IMAGE }}:ci-${{ github.sha }}
           format: sarif
           output: trivy-results.sarif
           severity: HIGH,CRITICAL
@@ -162,7 +165,7 @@ jobs:
           exit-code: "0"
 
       - name: Upload SARIF to Security tab
-        if: always()
+        if: always() && hashFiles('trivy-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4.39.5
         with:
           sarif_file: trivy-results.sarif
