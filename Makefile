@@ -7,6 +7,7 @@ RELEASE      := cloud-app
 APP_NS       := cloud-app
 ARGO_NS      := argocd
 KIND_CLUSTER := cloud-platform
+KIND_BIN     := $(if $(filter Windows_NT,$(OS)),kind.exe,kind)
 HOST         := app.localtest.me
 ARGO_VERSION := v3.6.4
 
@@ -86,10 +87,10 @@ docker-run: ## Run the image on port 8000
 # ---------- Step 3: infrastructure ----------
 kind-create: ## Create the 1+2 node kind cluster via Terraform
 	terraform -chdir=terraform/local-kind init
-	terraform -chdir=terraform/local-kind apply -auto-approve
+	terraform -chdir=terraform/local-kind apply -auto-approve -var 'kind_bin=$(KIND_BIN)'
 
 kind-delete: ## Destroy the kind cluster via Terraform
-	terraform -chdir=terraform/local-kind destroy -auto-approve
+	terraform -chdir=terraform/local-kind destroy -auto-approve -var 'kind_bin=$(KIND_BIN)'
 
 kind-load: ## Load the locally built image into kind
 	kind load docker-image $(IMAGE):$(TAG) --name $(KIND_CLUSTER)
