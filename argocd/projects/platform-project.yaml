@@ -10,13 +10,19 @@ spec:
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "*"
-  clusterResourceAllowList:
+  clusterResourceWhitelist:
+    - kind: Namespace
+      group: ""
     - kind: ClusterIssuer
       group: cert-manager.io
     - kind: ClusterRole
       group: rbac.authorization.k8s.io
     - kind: ClusterRoleBinding
       group: rbac.authorization.k8s.io
+    - kind: CustomResourceDefinition
+      group: apiextensions.k8s.io
+    - kind: IngressClass
+      group: networking.k8s.io
     - kind: MutatingWebhookConfiguration
       group: admissionregistration.k8s.io
     - kind: ValidatingWebhookConfiguration

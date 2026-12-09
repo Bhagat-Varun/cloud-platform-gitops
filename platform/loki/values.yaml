@@ -3,6 +3,7 @@ deploymentMode: SingleBinary
 
 loki:
   auth_enabled: false
+  useTestSchema: true
   commonConfig:
     replication_factor: 1
   storage:
@@ -47,5 +48,3 @@ monitoring:
     enabled: false
   lokiCanary:
     enabled: false
-
-testSchema: true

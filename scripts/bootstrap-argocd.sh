@@ -4,22 +4,23 @@ set -euo pipefail
 
 ARGO_VERSION="v3.6.4"
 REPO_RAW="https://raw.githubusercontent.com/argoproj/argo-cd/${ARGO_VERSION}/manifests/install.yaml"
+KUBECTL_BIN="${KUBECTL_BIN:-kubectl}"
 
 echo "==> Installing Argo CD ${ARGO_VERSION}"
-kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -n argocd --server-side --force-conflicts -f "$REPO_RAW"
+"$KUBECTL_BIN" create namespace argocd --dry-run=client -o yaml | "$KUBECTL_BIN" apply -f -
+"$KUBECTL_BIN" apply -n argocd --server-side --force-conflicts -f "$REPO_RAW"
 
 echo "==> Waiting for Argo CD"
-kubectl -n argocd rollout status deploy/argocd-server --timeout=300s
-kubectl -n argocd rollout status deploy/argocd-application-controller --timeout=300s
-kubectl -n argocd rollout status deploy/argocd-repo-server --timeout=300s
+"$KUBECTL_BIN" -n argocd rollout status deploy/argocd-server --timeout=300s
+"$KUBECTL_BIN" -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
+"$KUBECTL_BIN" -n argocd rollout status deploy/argocd-repo-server --timeout=300s
 
 echo "==> Creating AppProject and root Application"
-kubectl apply -f argocd/projects/platform-project.yaml
-kubectl apply -f argocd/apps/root-app.yaml
+"$KUBECTL_BIN" apply -f argocd/projects/platform-project.yaml
+"$KUBECTL_BIN" apply -f argocd/apps/root-app.yaml
 
 echo "==> Initial admin password"
-kubectl -n argocd get secret argocd-initial-admin-secret \
+"$KUBECTL_BIN" -n argocd get secret argocd-initial-admin-secret \
   -o jsonpath='{.data.password}' | base64 -d && echo
 
 echo "==> UI: start this in another terminal:"
