@@ -3,7 +3,6 @@
 [![CI](https://github.com/Bhagat-Varun/cloud-platform-gitops/actions/workflows/ci.yml/badge.svg)](https://github.com/Bhagat-Varun/cloud-platform-gitops/actions/workflows/ci.yml)
 [![Trivy](https://img.shields.io/badge/Trivy-HIGH%2FCRITICAL%20blocked-red?logo=aquasecurity)](https://github.com/Bhagat-Varun/cloud-platform-gitops/security/code-scanning)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Docker Image](https://img.shields.io/docker/v/varungucpc007/cloud-app?label=docker%20hub&logo=docker)](https://hub.docker.com/r/varungucpc007/cloud-app)
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform)](terraform/)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.37.3-326CE5?logo=kubernetes)](charts/)
 [![Argo CD](https://img.shields.io/badge/Argo%20CD-v3.6.4-EF7B4F?logo=argocd)](argocd/)
@@ -12,6 +11,8 @@
 **A complete, production-style DevOps platform that runs locally on kind for $0.** FastAPI + Redis, a six-gate CI pipeline with Trivy, a real GitOps loop through Argo CD, Sealed Secrets, cert-manager TLS, Prometheus/Grafana RED dashboards, Loki logs and Terraform for both kind and optional EKS.
 
 **Live project page:** https://Bhagat-Varun.github.io/cloud-platform-gitops/
+
+> **Local build only by default.** Images are built and loaded into kind with `make docker-build` / `make kind-load`. Publishing to Docker Hub is optional and only runs in CI when `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets are set.
 
 ---
 
@@ -143,7 +144,7 @@ Open https://app.localtest.me/ (accept the self-signed warning). To run just the
 | 6 | Sealed Secrets, kubeseal workflow, key backup, pre-commit secret check | [LOCAL-FREE] |
 | 7 | Prometheus + Grafana + Loki/Promtail via Argo CD, RED dashboard, alerts | [LOCAL-FREE] |
 | 8 | ingress-nginx + cert-manager self-signed locally; ACME on EKS | [LOCAL-FREE] + [AWS-COSTS-MONEY] |
-| 9 | README, draw.io + Mermaid architecture, tools table, gallery, troubleshooting | [LOCAL-FREE] |
+| 9 | README, draw.io + Mermaid architecture, tools table, screenshots, troubleshooting | [LOCAL-FREE] |
 | 10 | Resume bullets, LinkedIn description, 60-second pitch, 10 interview Q&A | [LOCAL-FREE] |
 | 11 | Live dashboard UI, GitHub Pages site, demo/teardown scripts | [LOCAL-FREE] |
 

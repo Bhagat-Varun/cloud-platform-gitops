@@ -245,9 +245,7 @@
       <div class="slides" id="slides">
         <div class="slide"><img src="screenshots/02-app-dashboard.png" alt="Live FastAPI dashboard" onerror="this.style.display='none'"><div class="fallback"><b>01 · Live dashboard</b><span>docs/screenshots/02-app-dashboard.png</span></div></div>
         <div class="slide"><img src="screenshots/05-argocd-synced.png" alt="Argo CD synced applications" onerror="this.style.display='none'"><div class="fallback"><b>02 · Argo CD Synced</b><span>docs/screenshots/05-argocd-synced.png</span></div></div>
-        <div class="slide"><img src="screenshots/06-selfheal.png" alt="Argo CD selfHeal restoring replicas" onerror="this.style.display='none'"><div class="fallback"><b>03 · selfHeal in action</b><span>docs/screenshots/06-selfheal.png</span></div></div>
-        <div class="slide"><img src="screenshots/08-grafana-red.png" alt="Grafana RED dashboard" onerror="this.style.display='none'"><div class="fallback"><b>04 · Grafana RED metrics</b><span>docs/screenshots/08-grafana-red.png</span></div></div>
-        <div class="slide"><img src="screenshots/10-hpa-load.png" alt="HPA scaling under load" onerror="this.style.display='none'"><div class="fallback"><b>05 · HPA under load</b><span>docs/screenshots/10-hpa-load.png</span></div></div>
+        <div class="slide"><img src="screenshots/08-grafana-red.png" alt="Grafana RED dashboard" onerror="this.style.display='none'"><div class="fallback"><b>03 · Grafana RED metrics</b><span>docs/screenshots/08-grafana-red.png</span></div></div>
       </div>
       <button class="prev" aria-label="Previous screenshot" onclick="move(-1)">‹</button>
       <button class="next" aria-label="Next screenshot" onclick="move(1)">›</button>
@@ -276,7 +274,7 @@ make kind-create &amp;&amp; make argocd-install</pre></div>
     const slides = document.getElementById("slides");
     const dots = document.getElementById("dots");
     const caption = document.getElementById("caption");
-    const names = ["Live dashboard", "Argo CD Synced", "selfHeal in action", "Grafana RED metrics", "HPA under load"];
+    const names = ["Live dashboard", "Argo CD Synced", "Grafana RED metrics"];
     let index = 0;
     for (let i = 0; i < names.length; i++) {
       const dot = document.createElement("i");

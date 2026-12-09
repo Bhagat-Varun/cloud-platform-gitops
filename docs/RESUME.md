@@ -6,11 +6,11 @@
 - Implemented a GitHub Actions pipeline with 6 gated jobs (ruff, pytest+coverage, buildx with layer cache, Trivy SARIF at HIGH/CRITICAL, Docker Hub push and automated Helm tag commit) that closes the GitOps loop without manual deploys.
 - Provisioned a reproducible local Kubernetes platform on kind (1 control-plane + 2 workers, ingress-ready port mappings 80/443) using pinned Terraform provider versions, and authored a separate pinned EKS stack with VPC, NAT, managed node group and S3+DynamoDB remote state.
 - Deployed Argo CD with an app-of-apps root managing 6 child Applications with `prune` and `selfHeal`, plus Sealed Secrets, cert-manager TLS, kube-prometheus-stack, Loki/Promtail and a custom 4-panel Grafana RED dashboard.
-- Authored a Helm chart with 12 templates including HPA, ServiceMonitor, PrometheusRule, default-deny NetworkPolicies and pinned image tags, and produced draw.io + Mermaid architecture diagrams, a GitHub Pages site and a 3-minute recorded walkthrough.
+- Authored a Helm chart with 12 templates including HPA, ServiceMonitor, PrometheusRule, default-deny NetworkPolicies and pinned image tags, and produced draw.io + Mermaid architecture diagrams and a GitHub Pages site.
 
 ## LinkedIn project description
 
-I built cloud-platform-gitops — an end-to-end, production-style DevOps platform that runs entirely locally on kind at $0 cost. A FastAPI backend with a Redis counter exposes RED metrics and a live dark-theme dashboard. GitHub Actions lints, tests, scans with Trivy, pushes a SHA-tagged image, then commits the new tag into a Helm values file. Argo CD's app-of-apps pattern watches that commit and self-heals the cluster, with Sealed Secrets for credentials, cert-manager for TLS, Prometheus/Grafana for metrics and Loki for logs. Terraform provisions both the free kind cluster and an optional, pinned EKS stack. The repo includes full architecture diagrams, screenshot gallery, resume bullets and a 3-minute demo.
+I built cloud-platform-gitops — an end-to-end, production-style DevOps platform that runs entirely locally on kind at $0 cost. A FastAPI backend with a Redis counter exposes RED metrics and a live dark-theme dashboard. GitHub Actions lints, tests, scans with Trivy, pushes a SHA-tagged image, then commits the new tag into a Helm values file. Argo CD's app-of-apps pattern watches that commit and self-heals the cluster, with Sealed Secrets for credentials, cert-manager for TLS, Prometheus/Grafana for metrics and Loki for logs. Terraform provisions both the free kind cluster and an optional, pinned EKS stack. The repo includes full architecture diagrams, resume bullets and a demo script.
 
 ## 60-second interview pitch
 
