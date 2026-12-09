@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cloud-app-error-rate
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+    app: cloud-app
+spec:
+  groups:
+    - name: cloud-app.red
+      rules:
+        - alert: CloudAppHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{status=~"5.."}[5m]))
+              / clamp_min(sum(rate(http_requests_total[5m])), 0.001) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "cloud-app 5xx rate above 5% for 5 minutes"
+            description: "Investigate pods and Redis: kubectl -n cloud-app get pods"
+        - alert: CloudAppDown
+          expr: |
+            sum(up{job="cloud-app"}) == 0
+          for: 2m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "No cloud-app targets are being scraped"

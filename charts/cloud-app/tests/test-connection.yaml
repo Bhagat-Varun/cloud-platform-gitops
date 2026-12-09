@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "cloud-app.fullname" . }}-test-connection"
+  labels:
+    {{- include "cloud-app.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+spec:
+  restartPolicy: Never
+  containers:
+    - name: curl
+      image: curlimages/curl:8.15.0
+      command:
+        - curl
+        - -fsS
+        - "http://{{ include "cloud-app.fullname" . }}:{{ .Values.service.port }}/healthz"

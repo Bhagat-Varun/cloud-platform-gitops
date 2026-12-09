@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app-cloud-app
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/Bhagat-Varun/cloud-platform-gitops.git
+    targetRevision: main
+    path: charts/cloud-app
+    helm:
+      releaseName: cloud-app
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloud-app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

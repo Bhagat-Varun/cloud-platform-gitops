@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="cloud-platform-gitops — a production-style DevOps platform running locally on kind with GitOps, secrets, TLS and observability.">
+<title>cloud-platform-gitops · GitOps platform portfolio</title>
+<style>
+  :root {
+    --bg: #060a16;
+    --panel: rgba(18, 26, 52, .66);
+    --stroke: rgba(150, 180, 255, .16);
+    --ink: #edf2ff;
+    --muted: #9aa9cf;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(1100px 700px at 10% -10%, rgba(139,92,246,.32), transparent 60%),
+      radial-gradient(900px 600px at 92% 0%, rgba(34,211,238,.20), transparent 60%),
+      linear-gradient(170deg, #060a16, #0b1230 55%, #050813);
+    min-height: 100vh; overflow-x: hidden;
+  }
+  a { color: inherit; }
+  .glow { position: fixed; border-radius: 50%; filter: blur(100px); opacity: .25; pointer-events: none; }
+  .glow.a { width: 360px; height: 360px; background: var(--violet); left: -100px; top: 35%; }
+  .glow.b { width: 320px; height: 320px; background: var(--cyan); right: -80px; bottom: 5%; }
+  .wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 20px 80px; }
+
+  nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 0; }
+  .logo { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+  .logo .mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--violet), var(--cyan)); box-shadow: 0 8px 28px rgba(139,92,246,.45); }
+  .links { display: flex; flex-wrap: wrap; gap: 9px; }
+  .btn {
+    text-decoration: none; font-size: 13px; font-weight: 700; padding: 10px 15px; border-radius: 10px;
+    border: 1px solid var(--stroke); background: rgba(255,255,255,.04); transition: transform .2s, background .2s;
+  }
+  .btn:hover { transform: translateY(-2px); background: rgba(255,255,255,.1); }
+  .btn.primary { background: linear-gradient(135deg, var(--violet), #6366f1); border-color: transparent; }
+
+  header { padding: 70px 0 40px; text-align: center; }
+  .kicker { display: inline-block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--cyan);
+    border: 1px solid rgba(34,211,238,.35); padding: 7px 14px; border-radius: 999px; margin-bottom: 22px; }
+  h1 { font-size: clamp(38px, 7vw, 76px); line-height: 1.02; margin: 0 0 18px; letter-spacing: -.045em; }
+  h1 span { background: linear-gradient(100deg, #c4b5fd, #67e8f9 60%, #6ee7b7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { max-width: 760px; margin: 0 auto 28px; font-size: 18px; line-height: 1.65; color: #c7d2fe; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px; margin-top: 48px; }
+  .stat b { display: block; font-size: 30px; letter-spacing: -.03em; }
+  .stat span { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+
+  section { margin-top: 78px; }
+  h2 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -.03em; margin: 0 0 10px; }
+  .section-sub { color: var(--muted); margin: 0 0 30px; max-width: 700px; line-height: 1.6; }
+  .card { background: var(--panel); border: 1px solid var(--stroke); border-radius: 20px; padding: 24px;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+  .diagram { width: 100%; height: auto; display: block; }
+
+  .stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 13px; }
+  .tool { display: flex; align-items: center; gap: 12px; padding: 15px; border-radius: 14px;
+    background: rgba(255,255,255,.035); border: 1px solid var(--stroke); }
+  .tool svg { flex: 0 0 34px; }
+  .tool b { display: block; font-size: 14px; }
+  .tool small { color: var(--muted); font-size: 11px; }
+
+  .carousel { position: relative; }
+  .slides { display: flex; overflow: hidden; border-radius: 20px; border: 1px solid var(--stroke); background: #080d1c; }
+  .slide { min-width: 100%; position: relative; aspect-ratio: 16 / 8; display: grid; place-items: center;
+    background: radial-gradient(circle at 30% 25%, rgba(139,92,246,.22), transparent 55%), #080d1c; }
+  .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slide .fallback { position: absolute; text-align: center; padding: 30px; }
+  .slide .fallback b { display: block; font-size: 20px; margin-bottom: 8px; }
+  .slide .fallback span { color: var(--muted); font-size: 13px; }
+  .carousel button { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; cursor: pointer;
+    width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--stroke); color: white; font-size: 20px;
+    background: rgba(8,13,28,.8); }
+  .carousel button.prev { left: 12px; }
+  .carousel button.next { right: 12px; }
+  .dots { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.22); cursor: pointer; }
+  .dots i.active { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+  footer { margin-top: 80px; padding-top: 26px; border-top: 1px solid var(--stroke); display: flex;
+    flex-wrap: wrap; gap: 14px; justify-content: space-between; color: var(--muted); font-size: 13px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #a5f3fc; }
+  @media (max-width: 720px) { header { padding-top: 44px; } .stats { gap: 20px; } }
+</style>
+</head>
+<body>
+<div class="glow a"></div><div class="glow b"></div>
+<div class="wrap">
+  <nav>
+    <div class="logo"><span class="mark">☁</span><span>cloud-platform-gitops</span></div>
+    <div class="links">
+      <a class="btn primary" href="https://github.com/Bhagat-Varun/cloud-platform-gitops">GitHub repo</a>
+      <a class="btn" href="https://hub.docker.com/r/varungucpc007/cloud-app">Docker Hub</a>
+      <a class="btn" href="screenshots/08-grafana-red.png">Grafana screenshot</a>
+    </div>
+  </nav>
+
+  <header>
+    <span class="kicker">GitOps · Kubernetes · Zero-cost local platform</span>
+    <h1>Ship like a platform team.<br><span>Run it on your laptop.</span></h1>
+    <p class="lead">A complete production-style DevOps platform: FastAPI + Redis, a 6-stage CI pipeline with Trivy, Argo CD app-of-apps with selfHeal, Sealed Secrets, cert-manager TLS, Prometheus/Grafana RED dashboards and Loki logs — all reproducible on kind for $0.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Bhagat-Varun/cloud-platform-gitops#quick-start">Quick start: 3 commands</a>
+      <a class="btn" href="#architecture">See the architecture</a>
+      <a class="btn" href="#screenshots">Screenshots</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>8</b><span>pytest tests</span></div>
+      <div class="stat"><b>86%</b><span>coverage</span></div>
+      <div class="stat"><b>6</b><span>CI gates</span></div>
+      <div class="stat"><b>7</b><span>Argo apps</span></div>
+      <div class="stat"><b>$0</b><span>local cost</span></div>
+    </div>
+  </header>
+
+  <section id="architecture">
+    <h2>Architecture at a glance</h2>
+    <p class="section-sub">Two flows in one picture: the GitOps control plane on top, the runtime request path in the middle, and security/observability underneath. The same layout is described box-by-box in <code>docs/ARCHITECTURE.md</code> for draw.io.</p>
+    <div class="card">
+      <svg class="diagram" viewBox="0 0 1060 560" role="img" aria-label="GitOps and runtime architecture diagram">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#7dd3fc"/>
+          </marker>
+          <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#6ee7b7"/>
+          </marker>
+        </defs>
+
+        <text x="20" y="34" fill="#a5b4fc" font-size="15" font-weight="700">GITOPS CONTROL PLANE</text>
+        <g font-family="system-ui" font-size="13" text-anchor="middle">
+          <rect x="20" y="52" width="210" height="76" rx="12" fill="#14532d" stroke="#34d399"/>
+          <text x="125" y="82" fill="#ecfdf5" font-weight="700">GitHub repo</text>
+          <text x="125" y="104" fill="#bbf7d0" font-size="11">source of truth</text>
+
+          <rect x="278" y="52" width="220" height="76" rx="12" fill="#14532d" stroke="#34d399"/>
+          <text x="388" y="82" fill="#ecfdf5" font-weight="700">GitHub Actions</text>
+          <text x="388" y="104" fill="#bbf7d0" font-size="11">ruff · pytest · Trivy</text>
+
+          <rect x="546" y="52" width="220" height="76" rx="12" fill="#14532d" stroke="#34d399"/>
+          <text x="656" y="82" fill="#ecfdf5" font-weight="700">Docker Hub</text>
+          <text x="656" y="104" fill="#bbf7d0" font-size="11">SHA-tagged image</text>
+
+          <rect x="814" y="52" width="226" height="76" rx="12" fill="#14532d" stroke="#34d399"/>
+          <text x="927" y="82" fill="#ecfdf5" font-weight="700">Argo CD</text>
+          <text x="927" y="104" fill="#bbf7d0" font-size="11">app-of-apps · selfHeal</text>
+
+          <path d="M230 90 L274 90" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowg)"/>
+          <path d="M498 90 L542 90" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowg)"/>
+          <path d="M766 90 L810 90" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowg)"/>
+          <path d="M388 132 Q388 160 125 160 Q112 160 125 132" stroke="#fbbf24" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#arrowg)"/>
+          <text x="255" y="158" fill="#fbbf24" font-size="11">commit new image.tag</text>
+        </g>
+
+        <text x="20" y="214" fill="#67e8f9" font-size="15" font-weight="700">RUNTIME REQUEST PATH</text>
+        <g font-family="system-ui" font-size="13" text-anchor="middle">
+          <rect x="20" y="234" width="170" height="76" rx="12" fill="#0f3d5c" stroke="#22d3ee"/>
+          <text x="105" y="264" fill="#ecfeff" font-weight="700">Browser</text>
+          <text x="105" y="286" fill="#a5f3fc" font-size="11">app.localtest.me</text>
+
+          <rect x="238" y="234" width="180" height="76" rx="12" fill="#0f3d5c" stroke="#22d3ee"/>
+          <text x="328" y="264" fill="#ecfeff" font-weight="700">ingress-nginx</text>
+          <text x="328" y="286" fill="#a5f3fc" font-size="11">TLS termination</text>
+
+          <rect x="466" y="234" width="170" height="76" rx="12" fill="#0f3d5c" stroke="#22d3ee"/>
+          <text x="551" y="264" fill="#ecfeff" font-weight="700">Service :8000</text>
+          <text x="551" y="286" fill="#a5f3fc" font-size="11">ClusterIP</text>
+
+          <rect x="684" y="234" width="180" height="76" rx="12" fill="#3b1d63" stroke="#a78bfa"/>
+          <text x="774" y="264" fill="#f5f3ff" font-weight="700">Pod: FastAPI</text>
+          <text x="774" y="286" fill="#ddd6fe" font-size="11">RED metrics + UI</text>
+
+          <rect x="912" y="234" width="128" height="76" rx="12" fill="#3b1d63" stroke="#a78bfa"/>
+          <text x="976" y="264" fill="#f5f3ff" font-weight="700">Redis</text>
+          <text x="976" y="286" fill="#ddd6fe" font-size="11">hit counter</text>
+
+          <path d="M190 272 L234 272" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M418 272 L462 272" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M636 272 L680 272" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M864 272 L908 272" stroke="#c4b5fd" stroke-width="2" marker-end="url(#arrow)"/>
+        </g>
+
+        <text x="20" y="380" fill="#fda4af" font-size="15" font-weight="700">SECURITY + OBSERVABILITY</text>
+        <g font-family="system-ui" font-size="13" text-anchor="middle">
+          <rect x="20" y="400" width="240" height="76" rx="12" fill="#4c1d24" stroke="#fb7185"/>
+          <text x="140" y="430" fill="#fff1f2" font-weight="700">Sealed Secrets</text>
+          <text x="140" y="452" fill="#fecdd3" font-size="11">ciphertext in Git only</text>
+
+          <rect x="308" y="400" width="270" height="76" rx="12" fill="#312e81" stroke="#818cf8"/>
+          <text x="443" y="430" fill="#eef2ff" font-weight="700">Prometheus + Grafana</text>
+          <text x="443" y="452" fill="#c7d2fe" font-size="11">rate · 5xx % · p50/p95/p99</text>
+
+          <rect x="626" y="400" width="250" height="76" rx="12" fill="#312e81" stroke="#818cf8"/>
+          <text x="751" y="430" fill="#eef2ff" font-weight="700">Loki + Promtail</text>
+          <text x="751" y="452" fill="#c7d2fe" font-size="11">structured JSON logs</text>
+
+          <rect x="914" y="400" width="126" height="76" rx="12" fill="#14532d" stroke="#34d399"/>
+          <text x="977" y="430" fill="#ecfdf5" font-weight="700">cert-manager</text>
+          <text x="977" y="452" fill="#bbf7d0" font-size="11">TLS</text>
+
+          <path d="M774 314 L774 360 Q751 380 751 396" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+          <path d="M774 314 Q720 350 443 396" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+          <path d="M140 396 Q300 370 976 314" stroke="#fb7185" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+          <path d="M927 132 Q927 220 977 396" stroke="#6ee7b7" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#arrowg)"/>
+        </g>
+
+        <text x="20" y="530" fill="#94a3b8" font-size="12">Infrastructure: Terraform → kind [LOCAL-FREE] or optional EKS [AWS-COSTS-MONEY] · Everything pinned · No :latest in the chart</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="stack">
+    <h2>Tool stack</h2>
+    <p class="section-sub">Every version is pinned in the repository. The EKS path is real and valid but optional — the local path costs nothing.</p>
+    <div class="stack">
+      <div class="tool"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#0b3d5c" stroke="#38bdf8"/><text x="20" y="25" fill="#e0f2fe" font-size="12" text-anchor="middle" font-weight="700">FA</text></svg><div><b>FastAPI</b><small>backend + dashboard</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><rect x="4" y="10" width="32" height="20" rx="7" fill="#7f1d1d" stroke="#f87171"/><circle cx="14" cy="20" r="3" fill="#fecaca"/><circle cx="21" cy="20" r="3" fill="#fecaca"/><circle cx="28" cy="20" r="3" fill="#fecaca"/></svg><div><b>Redis</b><small>hit counter cache</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><path d="M8 28 L20 8 L32 28 Z" fill="#1e3a8a" stroke="#60a5fa"/><text x="20" y="26" fill="#dbeafe" font-size="10" text-anchor="middle" font-weight="700">DK</text></svg><div><b>Docker</b><small>multi-stage image</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><path d="M20 5 L34 12 V28 L20 35 L6 28 V12 Z" fill="#1e3a8a" stroke="#60a5fa"/><circle cx="20" cy="20" r="6" fill="none" stroke="#93c5fd"/></svg><div><b>Kubernetes</b><small>kind 1+2 nodes</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><path d="M12 32 V8 L28 8 V22 Z" fill="#4c1d95" stroke="#c4b5fd"/><path d="M12 22 H28" stroke="#ddd6fe"/></svg><div><b>Helm</b><small>12-template chart</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#065f46" stroke="#34d399"/><path d="M20 8 L20 20 L30 26" stroke="#d1fae5" stroke-width="2" fill="none"/></svg><div><b>Argo CD</b><small>app-of-apps</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="6" fill="#7c2d12" stroke="#fb923c"/><path d="M12 26 L20 14 L28 26" stroke="#fed7aa" stroke-width="2" fill="none"/></svg><div><b>Terraform</b><small>kind + EKS IaC</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><circle cx="16" cy="20" r="10" fill="#7f1d1d" stroke="#f87171"/><circle cx="26" cy="20" r="7" fill="#fb923c"/><circle cx="23" cy="17" r="3" fill="#fef3c7"/></svg><div><b>Prometheus</b><small>RED metrics</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#581c87" stroke="#d8b4fe"/><path d="M20 32 V14 M20 20 L28 14 M20 25 L12 19" stroke="#f5d0fe" stroke-width="2" fill="none"/></svg><div><b>Grafana</b><small>RED dashboard</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><path d="M6 30 Q14 12 20 24 T34 12" stroke="#38bdf8" stroke-width="3" fill="none"/><circle cx="20" cy="24" r="3" fill="#7dd3fc"/></svg><div><b>Loki</b><small>log aggregation</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><rect x="8" y="12" width="24" height="18" rx="4" fill="#064e3b" stroke="#34d399"/><path d="M16 17 L14 20 L16 23 M24 17 L26 20 L24 23" stroke="#a7f3d0" stroke-width="2" fill="none"/></svg><div><b>Sealed Secrets</b><small>encrypted at rest</small></div></div>
+      <div class="tool"><svg viewBox="0 0 40 40"><rect x="9" y="17" width="22" height="15" rx="3" fill="#713f12" stroke="#facc15"/><path d="M14 17 V13 A6 6 0 0 1 26 13 V17" stroke="#fde68a" stroke-width="2" fill="none"/><circle cx="20" cy="24" r="2" fill="#fef08a"/></svg><div><b>cert-manager</b><small>TLS automation</small></div></div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <h2>Screenshots</h2>
+    <p class="section-sub">Captured from the real local cluster. Each PNG lives in <code>docs/screenshots/</code>.</p>
+    <div class="carousel">
+      <div class="slides" id="slides">
+        <div class="slide"><img src="screenshots/02-app-dashboard.png" alt="Live FastAPI dashboard" onerror="this.style.display='none'"><div class="fallback"><b>01 · Live dashboard</b><span>docs/screenshots/02-app-dashboard.png</span></div></div>
+        <div class="slide"><img src="screenshots/05-argocd-synced.png" alt="Argo CD synced applications" onerror="this.style.display='none'"><div class="fallback"><b>02 · Argo CD Synced</b><span>docs/screenshots/05-argocd-synced.png</span></div></div>
+        <div class="slide"><img src="screenshots/06-selfheal.png" alt="Argo CD selfHeal restoring replicas" onerror="this.style.display='none'"><div class="fallback"><b>03 · selfHeal in action</b><span>docs/screenshots/06-selfheal.png</span></div></div>
+        <div class="slide"><img src="screenshots/08-grafana-red.png" alt="Grafana RED dashboard" onerror="this.style.display='none'"><div class="fallback"><b>04 · Grafana RED metrics</b><span>docs/screenshots/08-grafana-red.png</span></div></div>
+        <div class="slide"><img src="screenshots/10-hpa-load.png" alt="HPA scaling under load" onerror="this.style.display='none'"><div class="fallback"><b>05 · HPA under load</b><span>docs/screenshots/10-hpa-load.png</span></div></div>
+      </div>
+      <button class="prev" aria-label="Previous screenshot" onclick="move(-1)">‹</button>
+      <button class="next" aria-label="Next screenshot" onclick="move(1)">›</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="caption" id="caption">01 · Live dashboard</div>
+  </section>
+
+  <section>
+    <h2>Try it</h2>
+    <p class="section-sub">Three commands on Windows with WSL2 + Docker Desktop. No cloud account, no credit card.</p>
+    <div class="card"><pre style="margin:0;white-space:pre-wrap;color:#c7d2fe">git clone https://github.com/Bhagat-Varun/cloud-platform-gitops.git
+cd cloud-platform-gitops
+make kind-create &amp;&amp; make argocd-install</pre></div>
+    <p class="section-sub" style="margin-top:16px">Then open <code>https://app.localtest.me/</code> and <code>https://localhost:8080</code> (Argo CD, user <code>admin</code>). The EKS Terraform is included as real, pinned code with a cost estimate and a mandatory teardown command — but you never need it for the demo.</p>
+  </section>
+
+  <footer>
+    <span>Final URL: <code>https://Bhagat-Varun.github.io/cloud-platform-gitops/</code></span>
+    <span>MIT License · Built by Bhagat Varun</span>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    const slides = document.getElementById("slides");
+    const dots = document.getElementById("dots");
+    const caption = document.getElementById("caption");
+    const names = ["Live dashboard", "Argo CD Synced", "selfHeal in action", "Grafana RED metrics", "HPA under load"];
+    let index = 0;
+    for (let i = 0; i < names.length; i++) {
+      const dot = document.createElement("i");
+      dot.addEventListener("click", () => { index = i; render(); });
+      dots.appendChild(dot);
+    }
+    function render() {
+      slides.style.transform = "translateX(" + (-index * 100) + "%)";
+      slides.style.transition = "transform .45s ease";
+      caption.textContent = String(index + 1).padStart(2, "0") + " · " + names[index];
+      Array.from(dots.children).forEach((d, i) => d.classList.toggle("active", i === index));
+    }
+    window.move = function (delta) {
+      index = (index + delta + names.length) % names.length;
+      render();
+    };
+    render();
+    setInterval(() => window.move(1), 7000);
+  })();
+</script>
+</body>
+</html>

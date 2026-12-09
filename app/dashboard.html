@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cloud-app · live platform dashboard</title>
+<style>
+  :root {
+    --bg: #070b18;
+    --ink: #e8edff;
+    --muted: #93a2c9;
+    --glass: rgba(20, 28, 56, 0.55);
+    --stroke: rgba(160, 190, 255, 0.18);
+    --green: #34d399;
+    --red: #fb7185;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1000px 700px at 12% -10%, rgba(139, 92, 246, .35), transparent 60%),
+      radial-gradient(900px 600px at 95% 5%, rgba(34, 211, 238, .22), transparent 60%),
+      linear-gradient(160deg, #070b18 0%, #0b1230 45%, #050814 100%);
+    min-height: 100vh;
+    padding: 28px 18px 48px;
+    overflow-x: hidden;
+  }
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(90px); opacity: .28;
+    pointer-events: none; z-index: 0;
+  }
+  .orb.a { width: 320px; height: 320px; background: var(--violet); top: 40%; left: -80px; }
+  .orb.b { width: 280px; height: 280px; background: var(--cyan); bottom: -60px; right: -40px; }
+  .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 26px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.02em; font-size: 20px; }
+  .brand .mark {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--violet), var(--cyan)); box-shadow: 0 8px 30px rgba(139,92,246,.45);
+  }
+  .badge {
+    font-size: 12px; font-weight: 700; padding: 8px 13px; border-radius: 999px;
+    color: #d7ffe9; background: rgba(52, 211, 153, .12); border: 1px solid rgba(52,211,153,.35);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+
+  h1 { font-size: clamp(30px, 5vw, 52px); margin: 0 0 8px; letter-spacing: -.035em; line-height: 1.05; }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 16px; }
+  .sub code { color: #cbd5ff; background: rgba(139,92,246,.16); padding: 2px 7px; border-radius: 6px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--glass); border: 1px solid var(--stroke); border-radius: 18px;
+    padding: 18px 20px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 18px 40px rgba(0,0,0,.28); transition: transform .2s ease, border-color .2s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: rgba(180,200,255,.4); }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin-bottom: 9px; font-weight: 700; }
+  .value { font-size: 22px; font-weight: 750; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+  .value.small { font-size: 17px; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 9px; vertical-align: middle; }
+  .up { background: var(--green); box-shadow: 0 0 14px var(--green); }
+  .down { background: var(--red); box-shadow: 0 0 14px var(--red); }
+
+  .panel { margin-top: 18px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+  .spark-wrap { position: relative; }
+  canvas { width: 100%; height: 150px; display: block; }
+  .actions { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+  button {
+    cursor: pointer; border: 0; border-radius: 13px; padding: 14px 18px; font-size: 15px; font-weight: 750;
+    color: white; background: linear-gradient(135deg, var(--violet), #6366f1);
+    box-shadow: 0 12px 28px rgba(99,102,241,.4); transition: filter .2s ease, transform .1s ease;
+  }
+  button:hover { filter: brightness(1.12); }
+  button:active { transform: scale(.98); }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 16px; }
+  footer a { color: #b9c6ff; text-decoration: none; border-bottom: 1px dashed rgba(185,198,255,.4); }
+  footer a:hover { color: white; }
+  .live { display: inline-flex; align-items: center; gap: 7px; }
+  .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+  @media (max-width: 720px) {
+    .panel { grid-template-columns: 1fr; }
+    body { padding: 20px 12px 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="orb a"></div>
+<div class="orb b"></div>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mark">☁</span><span>cloud-platform-gitops</span></div>
+    <span class="badge">deployed by Argo CD</span>
+  </header>
+
+  <h1>Live platform dashboard</h1>
+  <p class="sub">FastAPI backend + Redis cache, served through <code>ingress-nginx</code> at <code>app.localtest.me</code>. Refreshing every 2 seconds.</p>
+
+  <section class="grid">
+    <div class="card"><div class="label">Pod name</div><div class="value small" id="pod">…</div></div>
+    <div class="card"><div class="label">Git SHA</div><div class="value small" id="sha">…</div></div>
+    <div class="card"><div class="label">App version</div><div class="value" id="version">…</div></div>
+    <div class="card"><div class="label">Redis status</div><div class="value" id="redis">…</div></div>
+    <div class="card"><div class="label">Hit counter</div><div class="value" id="hits">…</div></div>
+    <div class="card"><div class="label">Uptime</div><div class="value" id="uptime">…</div></div>
+    <div class="card"><div class="label">Requests / sec</div><div class="value" id="rps">…</div></div>
+    <div class="card"><div class="label">Avg latency</div><div class="value" id="latency">…</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="card spark-wrap">
+      <div class="label">Live latency (ms) · last 40 samples</div>
+      <canvas id="spark" width="600" height="150"></canvas>
+    </div>
+    <div class="card actions">
+      <button id="hitBtn" type="button">Increment hit counter (+1)</button>
+      <div class="hint" id="hitHint">Calls GET /api/hits → Redis INCR</div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="live">live · auto-refresh 2s</span>
+    <a href="/api/info">/api/info</a>
+    <a href="/api/hits">/api/hits</a>
+    <a href="/healthz">/healthz</a>
+    <a href="/readyz">/readyz</a>
+    <a href="/metrics">/metrics</a>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const history = [];
+  const canvas = $("spark");
+  const ctx = canvas.getContext("2d");
+
+  function fitCanvas() {
+    const ratio = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+    canvas.height = Math.floor(150 * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function draw() {
+    const w = canvas.clientWidth;
+    const h = 150;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(160,190,255,0.14)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      const y = (h / 4) * i;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    if (history.length < 2) return;
+    const max = Math.max(...history, 1);
+    const min = 0;
+    const step = w / (history.length - 1);
+    const yFor = (v) => h - 12 - ((v - min) / (max - min || 1)) * (h - 24);
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "rgba(34,211,238,0.55)");
+    grad.addColorStop(1, "rgba(139,92,246,0.02)");
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    history.forEach((v, i) => ctx.lineTo(i * step, yFor(v)));
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    history.forEach((v, i) => {
+      const x = i * step, y = yFor(v);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = "#22d3ee";
+    ctx.lineWidth = 2;
+    ctx.shadowColor = "rgba(34,211,238,0.8)";
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  function fmtUptime(s) {
+    s = Math.floor(s);
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return m > 0 ? m + "m " + sec + "s" : sec + "s";
+  }
+
+  async function refresh() {
+    try {
+      const res = await fetch("/api/info", { cache: "no-store" });
+      if (!res.ok) throw new Error("info " + res.status);
+      const d = await res.json();
+      $("pod").textContent = d.pod;
+      $("sha").textContent = d.git_sha;
+      $("version").textContent = d.version;
+      $("redis").innerHTML = '<span class="dot ' + (d.redis === "up" ? "up" : "down") + '"></span>' + d.redis;
+      $("rps").textContent = d.requests_per_second;
+      $("latency").textContent = d.latency_ms + " ms";
+      $("uptime").textContent = fmtUptime(d.uptime_seconds);
+      history.push(Number(d.latency_ms) || 0);
+      if (history.length > 40) history.shift();
+      draw();
+    } catch (e) {
+      $("redis").innerHTML = '<span class="dot down"></span>unreachable';
+    }
+  }
+
+  async function loadHits() {
+    try {
+      const res = await fetch("/api/hits", { cache: "no-store" });
+      const d = await res.json();
+      $("hits").textContent = d.hits;
+    } catch (e) {
+      $("hits").textContent = "n/a";
+    }
+  }
+
+  $("hitBtn").addEventListener("click", async () => {
+    await loadHits();
+    $("hitHint").textContent = "Updated at " + new Date().toLocaleTimeString();
+  });
+
+  window.addEventListener("resize", () => { fitCanvas(); draw(); });
+  fitCanvas();
+  loadHits();
+  refresh();
+  setInterval(refresh, 2000);
+})();
+</script>
+</body>
+</html>

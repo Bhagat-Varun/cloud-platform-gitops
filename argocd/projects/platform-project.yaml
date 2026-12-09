@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Platform components and the cloud-app workload for cloud-platform-gitops
+  sourceRepos:
+    - "*"
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceAllowList:
+    - kind: ClusterIssuer
+      group: cert-manager.io
+    - kind: ClusterRole
+      group: rbac.authorization.k8s.io
+    - kind: ClusterRoleBinding
+      group: rbac.authorization.k8s.io
+    - kind: MutatingWebhookConfiguration
+      group: admissionregistration.k8s.io
+    - kind: ValidatingWebhookConfiguration
+      group: admissionregistration.k8s.io
+  roles: []

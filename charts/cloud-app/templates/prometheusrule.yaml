@@ -1,0 +1,24 @@
+{{- if .Values.prometheusRule.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "cloud-app.fullname" . }}-errors
+  labels:
+    {{- toYaml .Values.serviceMonitor.labels | nindent 4 }}
+spec:
+  groups:
+    - name: cloud-app.red
+      rules:
+        - alert: CloudAppHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{status=~"5.."}[5m]))
+              / clamp_min(sum(rate(http_requests_total[5m])), 0.001) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            app: cloud-app
+          annotations:
+            summary: "cloud-app 5xx error rate above 5%"
+            description: "More than 5% of requests returned 5xx for 5 minutes."
+            runbook_url: "https://github.com/Bhagat-Varun/cloud-platform-gitops#troubleshooting"
+{{- end }}

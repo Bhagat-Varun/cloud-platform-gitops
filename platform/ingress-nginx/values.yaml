@@ -1,0 +1,24 @@
+# ingress-nginx chart 4.15.1 - kind hostPort 80/443 via the ingress-ready worker
+controller:
+  kind: DaemonSet
+  hostNetwork: true
+  nodeSelector:
+    ingress-ready: "true"
+  service:
+    type: NodePort
+  config:
+    use-forwarded-headers: "true"
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      interval: 30s
+      labels:
+        release: kube-prometheus-stack
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi

@@ -1,0 +1,10 @@
+# Default owner for everything in the repository
+*       @Bhagat-Varun
+
+# Platform-critical paths require the same owner but are called out explicitly
+# so reviewers see them in GitHub's "Show owners" UI.
+/charts/        @Bhagat-Varun
+/terraform/     @Bhagat-Varun
+/argocd/        @Bhagat-Varun
+/platform/      @Bhagat-Varun
+/.github/       @Bhagat-Varun

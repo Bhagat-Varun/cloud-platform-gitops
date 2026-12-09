@@ -1,0 +1,8 @@
+region         = "ap-south-1"
+cluster_name   = "cloud-platform-eks"
+cluster_version = "1.37"
+vpc_cidr       = "10.20.0.0/16"
+instance_type  = "m5.large"
+desired_size   = 2
+min_size       = 1
+max_size       = 4

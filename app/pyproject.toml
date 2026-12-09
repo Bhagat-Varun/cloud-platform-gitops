@@ -1,0 +1,17 @@
+[project]
+name = "cloud-app"
+version = "1.0.0"
+description = "FastAPI + Redis two-tier application for a GitOps platform portfolio"
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=main --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=70"

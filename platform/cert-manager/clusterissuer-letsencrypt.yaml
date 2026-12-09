@@ -1,0 +1,55 @@
+# [AWS-COSTS-MONEY] Real TLS on EKS with Let's Encrypt.
+# Estimate: ACME itself is free; the cloud LoadBalancer behind ingress-nginx is
+# approximately $0.02-$0.03/hour (~$15-22/month) plus data transfer.
+# MANDATORY TEARDOWN: terraform -chdir=terraform/aws-eks destroy -auto-approve -var-file=terraform.tfvars
+#
+# HTTP-01 works when the hostname resolves publicly to the LoadBalancer.
+# DNS-01 is required for wildcard certificates or private/internal DNS; with
+# DNS-01 no inbound port 80 is needed. Use STAGING first: production has strict
+# rate limits (50 certs/week/registered domain).
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    email: varun@example.com
+    privateKeySecretRef:
+      name: letsencrypt-staging-key
+    solvers:
+      - http01:
+          ingress:
+            class: nginx
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: varun@example.com
+    privateKeySecretRef:
+      name: letsencrypt-prod-key
+    solvers:
+      - http01:
+          ingress:
+            class: nginx
+---
+# Example Certificate for a REAL domain on EKS. Replace app.example.com with
+# a domain you control and point its A record at the ingress LoadBalancer.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cloud-app-prod-tls
+  namespace: cloud-app
+spec:
+  secretName: cloud-app-prod-tls
+  duration: 2160h
+  renewBefore: 360h
+  dnsNames:
+    - app.example.com
+  issuerRef:
+    name: letsencrypt-staging
+    kind: ClusterIssuer

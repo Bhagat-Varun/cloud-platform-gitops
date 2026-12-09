@@ -1,0 +1,52 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+venv*/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# ---- Local environment files (never commit) ----
+.env
+.env.*
+*.env
+kubeconfig
+*.kubeconfig
+*.pem
+*.key
+
+# ---- Plaintext secrets are forbidden ----
+secrets/
+**/plain-secret.yaml
+**/*secret-plain*
+**/secret-*.yaml.orig
+!.github/workflows/ci.yml
+
+# ---- Terraform ----
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/crash.log
+**/crash.*.log
+**/*.tfvars
+!**/terraform.tfvars.example
+!**/backend.hcl.example
+
+# ---- Helm ----
+**/charts/*.tgz
+
+# ---- Editors / OS ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

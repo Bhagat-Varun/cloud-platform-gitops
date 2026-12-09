@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-root
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/Bhagat-Varun/cloud-platform-gitops.git
+    targetRevision: main
+    path: argocd/apps
+    directory:
+      recurse: false
+      # Exclude this file itself so the root never tries to prune its own manifest.
+      include: "{platform-*,app-*}.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,14 @@
+# Pinned to controller v0.41.2 (chart 2.22.0).
+# The controller namespace is kube-system, set by the Argo CD Application destination.
+fullnameOverride: sealed-secrets-controller
+
+image:
+  repository: quay.io/bitnami/sealed-secrets-controller
+  tag: v0.41.2
+
+rbac:
+  create: true
+
+# Keep the private key in a Kubernetes Secret so it can be backed up with
+# `kubectl get secret -n kube-system sealed-secrets-key... -o yaml`.
+secretName: sealed-secrets-key

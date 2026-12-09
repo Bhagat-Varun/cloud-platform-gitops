@@ -1,0 +1,36 @@
+# Promtail chart 6.17.1 - ships structured JSON logs from every pod to Loki
+config:
+  clients:
+    - url: http://loki:3100/loki/api/v1/push
+
+  snippets:
+    pipelineStages:
+      - docker: {}
+      - match:
+          selector: '{app="cloud-app"}'
+          stages:
+            - json:
+                expressions:
+                  level: level
+                  msg: message
+                  method: method
+                  path: path
+                  status: status
+                  duration_ms: duration_ms
+            - labels:
+                level: ""
+                status: ""
+
+  configGeneral:
+    disable_keep_file_metrics: true
+
+extraArgs:
+  - -client.external-labels=cluster=kind-cloud-platform
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
