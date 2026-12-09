@@ -32,10 +32,6 @@ RUN apt-get update \
 RUN /usr/local/bin/python -m pip install --no-cache-dir --upgrade \
     "setuptools==84.2.1" "urllib3==2.8.0" "msgpack==1.2.4"
 
-# pip bundles a CycloneDX SBOM describing its OWN vendored dependencies with
-# older versions. Trivy treats it as authoritative and reports false positives.
-RUN find /usr/local /opt -type f -name 'bom.cdx.json' -path '*/pip/_vendor/*' -delete
-
 RUN groupadd --gid 10001 app \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app
 
@@ -43,6 +39,11 @@ WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
 COPY main.py dashboard.html ./
+
+# pip bundles a CycloneDX SBOM describing its OWN vendored dependencies with
+# older versions. Trivy treats it as authoritative and reports false positives.
+# This must run AFTER copying the venv, otherwise its copy is reintroduced.
+RUN find /usr/local /opt -type f -name 'bom.cdx.json' -path '*/pip/_vendor/*' -delete
 
 USER 10001:10001
 
