@@ -97,13 +97,13 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Export image as tar for scanning
-        run: docker save "${IMAGE}:ci-${GITHUB_SHA}" -o /tmp/cloud-app.tar
+        run: docker save "${IMAGE}:ci-${GITHUB_SHA}" -o "${GITHUB_WORKSPACE}/cloud-app.tar"
 
       - name: Upload image tar
         uses: actions/upload-artifact@v4
         with:
           name: image-tar
-          path: /tmp/cloud-app.tar
+          path: cloud-app.tar
           retention-days: 1
 
   trivy:
@@ -118,12 +118,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: image-tar
-          path: /tmp
+          path: .
 
       - name: Trivy blocking scan
         uses: aquasecurity/trivy-action@0.29.0
         with:
-          image-ref: docker-archive:/tmp/cloud-app.tar
+          image-ref: docker-archive:cloud-app.tar
           format: table
           severity: HIGH,CRITICAL
           ignore-unfixed: true
@@ -133,7 +133,7 @@ jobs:
         if: always()
         uses: aquasecurity/trivy-action@0.29.0
         with:
-          image-ref: docker-archive:/tmp/cloud-app.tar
+          image-ref: docker-archive:cloud-app.tar
           format: sarif
           output: trivy-results.sarif
           severity: HIGH,CRITICAL
